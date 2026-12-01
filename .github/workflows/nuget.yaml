@@ -28,7 +28,7 @@ jobs:
           submodules: recursive
 
       - name: Install .NET
-        uses: actions/setup-dotnet@v1
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"
 
@@ -41,8 +41,8 @@ jobs:
         shell: bash
         run: |-
           dotnet build src/${{ env.project_name }}/${{ env.project_name }}.csproj \
-          --no-restore                                                            \
-          -c Release                                                              \
+          --no-restore \
+          -c Release
 
       - name: Fetch Version
         id: version
@@ -63,11 +63,16 @@ jobs:
           -p:PackageIcon="${{ env.icon }}"                                       \
           -p:PackageTags='"${{ env.tags }}"'                                     \
           -p:PackageVersion="${{ steps.version.outputs.version-without-v }}"     \
-          -p:RepositoryUrl="${{ env.repo }}"                                     \
+          -p:RepositoryUrl="${{ env.repo }}"
+
+      - name: NuGet login (OIDC → temp API key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
 
       - name: Push
         shell: bash
         run: |-
           dotnet nuget push ./build-output/*.nupkg \
-          -k ${{ secrets.NUGET_AUTH }}             \
-          -s ${{ env.nuget }}                      \
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
