@@ -61,15 +61,15 @@ public sealed class Byml
 
     public BymlNodeType Type { get; set; }
 
-    public static Byml FromBinary(Span<byte> data)
+    public static Byml FromBinary(Span<byte> data, bool skipVersionCheck = false)
     {
-        return FromBinary(data, out _, out _);
+        return FromBinary(data, out _, out _, skipVersionCheck);
     }
 
-    public static Byml FromBinary(Span<byte> data, out Endianness endianness, out ushort version)
+    public static Byml FromBinary(Span<byte> data, out Endianness endianness, out ushort version, bool skipVersionCheck = false)
     {
         RevrsReader reader = new(data);
-        ImmutableByml byml = new(ref reader);
+        ImmutableByml byml = new(ref reader, skipVersionCheck);
         endianness = byml.Endianness;
         version = byml.Header.Version;
         return FromImmutable(byml, byml);

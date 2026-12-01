@@ -30,7 +30,7 @@ public readonly ref struct ImmutableByml
     /// </summary>
     private readonly BymlValue _value;
 
-    public ImmutableByml(ref RevrsReader reader)
+    public ImmutableByml(ref RevrsReader reader, bool skipVersionCheck = false)
     {
         _data = reader.Data;
 
@@ -47,7 +47,7 @@ public readonly ref struct ImmutableByml
                 $"Invalid BYML magic: '{Encoding.UTF8.GetString(BitConverter.GetBytes(Header.Magic))}'");
         }
 
-        if (Header.Version < 2 || Header.Version > 7) {
+        if (!skipVersionCheck && (Header.Version < 2 || Header.Version > 7)) {
             throw new InvalidDataException(
                 $"Unsupported BYML version: '{Header.Version}'");
         }
